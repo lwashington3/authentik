@@ -20,7 +20,16 @@ from authentik.stages.password import BACKEND_APP_PASSWORD, BACKEND_INBUILT, BAC
 BASE_DIR = Path(__file__).absolute().parent.parent.parent
 
 DEBUG = CONFIG.get_bool("debug")
-SECRET_KEY = CONFIG.get("secret_key")
+
+secret_key_file = CONFIG.get("secret_key_file")
+if secret_key_file is not None:
+    secret_key_file = Path(secret_key_file)
+    if not secret_key_file.is_file():
+        raise FileNotFoundError(f"The specified secret key file {secret_key_file.resolve()} does not exist.")
+    with open(secret_key_file, 'r') as f:
+        SECRET_KEY = f.read().strip()
+else:
+    SECRET_KEY = CONFIG.get("secret_key")
 
 INTERNAL_IPS = ["127.0.0.1"]
 ALLOWED_HOSTS = ["*"]

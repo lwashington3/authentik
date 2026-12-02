@@ -396,6 +396,12 @@ def postgresql_direct_connection_kwargs(config: ConfigLoader | None = None) -> d
         "sslcert": _override("sslcert", config.get("postgresql.sslcert")),
         "sslkey": _override("sslkey", config.get("postgresql.sslkey")),
     }
+
+    password_file = _override("password_file", config.get("postgresql.password_file"))
+    if password_file is not None:
+        with open(password_file, "r") as f:
+            kwargs["password"] = f.read().strip()
+
     # direct.conn_options wins over the main conn_options when both are set.
     conn_opts = config.get_dict_from_b64_json("postgresql.conn_options", default={})
     direct_conn_opts = config.get_dict_from_b64_json("postgresql.direct.conn_options", default={})
